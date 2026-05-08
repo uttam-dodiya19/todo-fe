@@ -1,13 +1,14 @@
 import { Route, Routes } from "react-router-dom";
-import { MainLayout } from "@/layout/MainLayout";
-import { HomePage } from "@/pages/Home/HomePage";
-import { ROUTES } from "@/routes/routeConfig";
+import { ROUTE_CONFIG } from "@/routes/routeConfig";
+import MainLayout from "@/layout/MainLayout";
 
-export function AppRoutes() {
+export default function AppRoutes() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
-        <Route path={ROUTES.HOME} element={<HomePage />} />
+        {ROUTE_CONFIG.map((route) => (
+          <Route key={route.path} path={route.path} element={route.element} />
+        ))}
       </Route>
     </Routes>
   );

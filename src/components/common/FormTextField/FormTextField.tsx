@@ -10,7 +10,7 @@ export type FormTextFieldProps<T extends FieldValues> = {
   autoComplete?: string;
 };
 
-export function FormTextField<T extends FieldValues>({
+export default function FormTextField<T extends FieldValues>({
   name,
   control,
   label,
@@ -28,7 +28,6 @@ export function FormTextField<T extends FieldValues>({
           type={type}
           autoComplete={autoComplete}
           fullWidth
-          margin="normal"
           error={Boolean(fieldState.error)}
           helperText={fieldState.error?.message}
         />

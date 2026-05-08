@@ -2,7 +2,7 @@ import axios from "axios";
 import type { ApiErrorBody } from "@/types/api.types";
 
 const baseURL =
-  import.meta.env.VITE_API_URL?.replace(/\/$/, "") ?? "http://localhost:3000/api";
+  import.meta.env.VITE_API_URL;
 
 export const axiosInstance = axios.create({
   baseURL,

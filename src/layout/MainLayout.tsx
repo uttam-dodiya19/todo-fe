@@ -1,16 +1,16 @@
-import { Box, Container } from "@mui/material";
+import { Box } from "@mui/material";
 import { Outlet } from "react-router-dom";
-import { Footer } from "@/layout/Footer";
-import { Header } from "@/layout/Header";
+import Sidebar from "@/layout/Sidebar";
 
-export function MainLayout() {
+export default function MainLayout() {
   return (
-    <Box className="min-h-dvh flex flex-col">
-      <Header />
-      <Container maxWidth="lg" className="flex-1 py-6">
-        <Outlet />
-      </Container>
-      <Footer />
+    <Box className="flex min-h-screen bg-[#0f172a] text-slate-200">
+      <Sidebar />
+      <main className="flex-1 ml-72 p-8 overflow-y-auto">
+        <div className="max-w-5xl mx-auto animate-fade-in">
+          <Outlet />
+        </div>
+      </main>
     </Box>
   );
 }
