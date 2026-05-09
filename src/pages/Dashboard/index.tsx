@@ -3,46 +3,30 @@ import { CheckCircle2, Clock, ListTodo, AlertCircle } from "lucide-react";
 import StatCard from "@/components/StatCard/StatCard";
 import { DougnutChart, LineChart } from "@/components/common/Charts";
 
-// Mock data for the dashboard
-const mockTodos = [
-  { id: "1", title: "Learn React", completed: false, priority: "high" },
-  { id: "2", title: "Build Todo App", completed: true, priority: "medium" },
-  { id: "3", title: "Write Tests", completed: false, priority: "low" },
-  { id: "4", title: "Review PRs", completed: true, priority: "high" },
-  { id: "5", title: "Design UI", completed: false, priority: "medium" },
-];
-
 export default function Dashboard() {
   const stats = useMemo(() => {
-    const total = mockTodos.length;
-    const completed = mockTodos.filter((t) => t.completed).length;
-    const pending = total - completed;
-    const highPriority = mockTodos.filter(
-      (t) => t.priority === "high" && !t.completed,
-    ).length;
-
     return [
       {
         label: "Total Tasks",
-        value: total,
+        value: 0,
         icon: <ListTodo className="text-indigo-400" />,
-        trend: "+12% from last week",
+        trend: "0% from last week",
       },
       {
         label: "Completed",
-        value: completed,
+        value: 0,
         icon: <CheckCircle2 className="text-emerald-400" />,
-        trend: "85% success rate",
+        trend: "0% success rate",
       },
       {
         label: "Pending",
-        value: pending,
+        value: 0,
         icon: <Clock className="text-amber-400" />,
-        trend: "3 tasks due today",
+        trend: "0 tasks due today",
       },
       {
         label: "Urgent",
-        value: highPriority,
+        value: 0,
         icon: <AlertCircle className="text-rose-400" />,
         trend: "Requires attention",
       },
@@ -67,7 +51,7 @@ export default function Dashboard() {
       {
         fill: true,
         label: "Tasks Completed",
-        data: [2, 5, 3, 8, 4, 6, 9],
+        data: [0, 0, 0, 0, 0, 0, 0],
         borderColor: "#06b6d4",
         backgroundColor: "rgba(6, 182, 212, 0.1)",
         tension: 0.4,

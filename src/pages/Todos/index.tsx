@@ -7,29 +7,8 @@ import type { Todo } from "@/types/todo.types";
 import type { TodoFormData } from "@/utils/todoValidation";
 import { Sparkles } from "lucide-react";
 
-const mockTodos: Todo[] = [
-  {
-    id: "1",
-    title: "Learn React and Framer Motion",
-    completed: false,
-    priority: "high",
-  },
-  {
-    id: "2",
-    title: "Build a premium Todo dashboard",
-    completed: true,
-    priority: "medium",
-  },
-  {
-    id: "3",
-    title: "Integrate Chart.js for analytics",
-    completed: false,
-    priority: "low",
-  },
-];
-
 export default function TodosPage() {
-  const [todos, setTodos] = useState<Todo[]>(mockTodos);
+  const [todos, setTodos] = useState<Todo[]>([]);
   const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
 
   const stats = useMemo(() => {
