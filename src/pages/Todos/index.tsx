@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Box, Typography } from "@mui/material";
 import { formatDate } from "@/utils/formatDate";
 import TodoForm from "@/pages/Todos/TodoForm";
@@ -6,53 +6,104 @@ import TodoList from "@/pages/Todos/TodoList";
 import type { Todo } from "@/types/todo.types";
 import type { TodoFormData } from "@/utils/todoValidation";
 import { Sparkles } from "lucide-react";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import {
+  fetchTodos,
+  createTodo,
+  updateTodo,
+  deleteTodo,
+  fetchTodoById,
+  clearCurrentTodo,
+} from "@/store/slices/todoSlice";
+import { toast } from "react-toastify";
 
 export default function TodosPage() {
-  const [todos, setTodos] = useState<Todo[]>([]);
-  const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
+  const dispatch = useAppDispatch();
+  const { todos, loading, currentTodo, total, totalPages } = useAppSelector(
+    (state) => state.todos,
+  );
 
-  const stats = useMemo(() => {
-    const total = todos.length;
-    const completed = todos.filter((t) => t.completed).length;
-    return { total, completed, pending: total - completed };
-  }, [todos]);
+  const [search, setSearch] = useState("");
+  const [priority, setPriority] = useState<string>("all");
+  const [completed, setCompleted] = useState<boolean | undefined>(undefined);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const loadTodos = useCallback(() => {
+    const params: unknown = {
+      page: currentPage,
+      search: search || undefined,
+      priority: priority === "all" ? undefined : priority,
+      completed: completed === undefined ? undefined : completed,
+    };
+    dispatch(fetchTodos(params));
+  }, [dispatch, currentPage, search, priority, completed]);
+
+  useEffect(() => {
+    loadTodos();
+  }, [loadTodos]);
 
   const handleCreate = (data: TodoFormData) => {
-    const newTodo: Todo = {
-      id: Date.now().toString(),
-      title: data.title,
-      priority: data.priority,
-      completed: false,
-    };
-    setTodos((prev) => [...prev, newTodo]);
+    dispatch(createTodo(data))
+      .unwrap()
+      .then((res: unknown) => {
+        toast.success(res.message);
+        loadTodos();
+      })
+      .catch((error: unknown) => {
+        toast.error(error || error.message);
+      });
   };
 
   const handleUpdate = (data: TodoFormData) => {
-    if (!editingTodo) return;
-    setTodos((prev) =>
-      prev.map((todo) =>
-        todo.id === editingTodo.id
-          ? { ...todo, title: data.title, priority: data.priority }
-          : todo,
-      ),
-    );
-    setEditingTodo(null);
+    if (!currentTodo) return;
+    dispatch(updateTodo({ id: currentTodo._id, data }))
+      .unwrap()
+      .then((res: unknown) => {
+        toast.success(res.message);
+        dispatch(clearCurrentTodo());
+        loadTodos();
+      })
+      .catch((error: unknown) => {
+        toast.error(error || error.message);
+      });
   };
 
   const handleEdit = (todo: Todo) => {
-    setEditingTodo(todo);
+    dispatch(fetchTodoById(todo._id))
+      .unwrap()
+
+      .catch((error: unknown) => {
+        toast.error(error || error.message);
+      });
   };
 
   const handleDelete = (id: string) => {
-    setTodos((prev) => prev.filter((todo) => todo.id !== id));
+    dispatch(deleteTodo(id))
+      .unwrap()
+      .then((res: unknown) => {
+        toast.success(res.message);
+        loadTodos();
+      })
+      .catch((error: unknown) => {
+        toast.error(error || error.message);
+      });
   };
 
-  const handleToggleComplete = (id: string) => {
-    setTodos((prev) =>
-      prev.map((todo) =>
-        todo.id === id ? { ...todo, completed: !todo.completed } : todo,
-      ),
-    );
+  const handleToggleComplete = (todo: Todo) => {
+    dispatch(
+      updateTodo({
+        id: todo._id,
+        data: { completed: !todo.completed },
+      }),
+    )
+      .unwrap()
+      .then((res: unknown) => {
+        toast.success(res.message);
+        loadTodos();
+      })
+      .catch((error: unknown) => {
+        toast.error(error || error.message);
+      });
   };
 
   return (
@@ -79,24 +130,6 @@ export default function TodosPage() {
             </span>
           </Typography>
         </div>
-        <div className="flex gap-4">
-          <div className="glass-card px-4 py-2 flex flex-col">
-            <span className="text-xs text-slate-500 font-bold uppercase">
-              Pending
-            </span>
-            <span className="text-xl font-bold text-indigo-400">
-              {stats.pending}
-            </span>
-          </div>
-          <div className="glass-card px-4 py-2 flex flex-col">
-            <span className="text-xs text-slate-500 font-bold uppercase">
-              Done
-            </span>
-            <span className="text-xl font-bold text-emerald-400">
-              {stats.completed}
-            </span>
-          </div>
-        </div>
       </header>
 
       <section className="space-y-4">
@@ -104,11 +137,11 @@ export default function TodosPage() {
           variant="h6"
           className="text-slate-200 font-semibold flex items-center gap-2"
         >
-          {editingTodo ? "Edit Task" : "Create New Task"}
+          {currentTodo ? "Edit Task" : "Create New Task"}
         </Typography>
         <TodoForm
-          onSubmit={editingTodo ? handleUpdate : handleCreate}
-          initialData={editingTodo}
+          onSubmit={currentTodo ? handleUpdate : handleCreate}
+          initialData={currentTodo}
         />
       </section>
 
@@ -118,14 +151,24 @@ export default function TodosPage() {
             Active Tasks
           </Typography>
           <Typography variant="body2" className="text-slate-500">
-            Showing {todos.length} tasks
+            Showing {todos.length} of {total} tasks
           </Typography>
         </div>
         <TodoList
           todos={todos}
+          loading={loading}
           onEdit={handleEdit}
           onDelete={handleDelete}
           onToggleComplete={handleToggleComplete}
+          search={search}
+          onSearchChange={setSearch}
+          priority={priority}
+          onPriorityChange={setPriority}
+          completed={completed}
+          onCompletedChange={setCompleted}
+          page={currentPage}
+          onPageChange={setCurrentPage}
+          totalPages={totalPages}
         />
       </section>
     </Box>

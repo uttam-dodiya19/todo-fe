@@ -9,9 +9,9 @@ import { todoSchema, type TodoFormData } from "../../utils/todoValidation";
 import type { Todo } from "../../types/todo.types";
 
 const priorityOptions = [
-  { value: "low", label: "Low Priority" },
-  { value: "medium", label: "Medium Priority" },
-  { value: "high", label: "High Priority" },
+  { value: "low", label: "Low" },
+  { value: "medium", label: "Medium" },
+  { value: "high", label: "High" },
 ];
 
 type TodoFormProps = {
