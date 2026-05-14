@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
 import { Box, Typography } from "@mui/material";
-import { formatDate } from "@/utils/formatDate";
+import dayjs from "dayjs";
 import TodoForm from "@/pages/Todos/TodoForm";
 import TodoList from "@/pages/Todos/TodoList";
-import type { Todo } from "@/types/todo.types";
+import type { Todo, SingleTodoResponse } from "@/types/todo.types";
 import type { TodoFormData } from "@/utils/todoValidation";
 import { Sparkles } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -14,6 +14,7 @@ import {
   deleteTodo,
   fetchTodoById,
   clearCurrentTodo,
+  updateTodos,
 } from "@/store/slices/todoSlice";
 import { toast } from "react-toastify";
 
@@ -29,13 +30,15 @@ export default function TodosPage() {
   const [currentPage, setCurrentPage] = useState(1);
 
   const loadTodos = useCallback(() => {
+    const controller = new AbortController();
     const params: unknown = {
       page: currentPage,
       search: search || undefined,
       priority: priority === "all" ? undefined : priority,
       completed: completed === undefined ? undefined : completed,
     };
-    dispatch(fetchTodos(params));
+    dispatch(fetchTodos(params, { signal: controller.signal }));
+    return () => controller.abort();
   }, [dispatch, currentPage, search, priority, completed]);
 
   useEffect(() => {
@@ -45,12 +48,12 @@ export default function TodosPage() {
   const handleCreate = (data: TodoFormData) => {
     dispatch(createTodo(data))
       .unwrap()
-      .then((res: unknown) => {
+      .then((res: SingleTodoResponse) => {
         toast.success(res.message);
         loadTodos();
       })
-      .catch((error: unknown) => {
-        toast.error(error || error.message);
+      .catch((error: string) => {
+        toast.error(error);
       });
   };
 
@@ -58,13 +61,13 @@ export default function TodosPage() {
     if (!currentTodo) return;
     dispatch(updateTodo({ id: currentTodo._id, data }))
       .unwrap()
-      .then((res: unknown) => {
+      .then((res: SingleTodoResponse) => {
         toast.success(res.message);
         dispatch(clearCurrentTodo());
         loadTodos();
       })
-      .catch((error: unknown) => {
-        toast.error(error || error.message);
+      .catch((error: string) => {
+        toast.error(error);
       });
   };
 
@@ -72,24 +75,31 @@ export default function TodosPage() {
     dispatch(fetchTodoById(todo._id))
       .unwrap()
 
-      .catch((error: unknown) => {
-        toast.error(error || error.message);
+      .catch((error: string) => {
+        toast.error(error);
       });
   };
 
   const handleDelete = (id: string) => {
     dispatch(deleteTodo(id))
       .unwrap()
-      .then((res: unknown) => {
+      .then((res: { id: string; message: string }) => {
         toast.success(res.message);
         loadTodos();
       })
-      .catch((error: unknown) => {
-        toast.error(error || error.message);
+      .catch((error: string) => {
+        toast.error(error);
       });
   };
 
   const handleToggleComplete = (todo: Todo) => {
+    dispatch(
+      updateTodos(
+        todos.map((t) =>
+          t._id === todo._id ? { ...t, completed: !todo.completed } : t,
+        ),
+      ),
+    );
     dispatch(
       updateTodo({
         id: todo._id,
@@ -97,12 +107,19 @@ export default function TodosPage() {
       }),
     )
       .unwrap()
-      .then((res: unknown) => {
+      .then((res: SingleTodoResponse) => {
         toast.success(res.message);
         loadTodos();
       })
-      .catch((error: unknown) => {
-        toast.error(error || error.message);
+      .catch((error: string) => {
+        dispatch(
+          updateTodos(
+            todos.map((t) =>
+              t._id === todo._id ? { ...t, completed: todo.completed } : t,
+            ),
+          ),
+        );
+        toast.error(error);
       });
   };
 
@@ -116,7 +133,7 @@ export default function TodosPage() {
               variant="overline"
               className="text-slate-400 font-bold tracking-widest"
             >
-              {formatDate(new Date())}
+              {dayjs().format("MMM D, YYYY, h:mm A")}
             </Typography>
           </div>
           <Typography

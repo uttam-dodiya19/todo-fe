@@ -7,7 +7,8 @@ import {
   Checkbox,
   FormControlLabel,
 } from "@mui/material";
-import { Edit, Trash2, Loader2 } from "lucide-react";
+import { Edit, Trash2 } from "lucide-react";
+import TodoListSkeleton from "@/components/skeleton/TodoListSkeleton";
 import type { Todo } from "../../types/todo.types";
 import FormDropdown from "@/components/common/FormDropdown/FormDropdown";
 import Search from "@/components/Search";
@@ -56,9 +57,9 @@ export default function TodoList({
       {/* Search and Filters */}
       <Box className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
         <Box className="md:col-span-5">
-          <Search 
-            onSearch={onSearchChange} 
-            placeholder="Search tasks..." 
+          <Search
+            onSearch={onSearchChange}
+            placeholder="Search tasks..."
             initialValue={search}
           />
         </Box>
@@ -81,7 +82,7 @@ export default function TodoList({
               <Checkbox
                 checked={completed === true}
                 indeterminate={completed === undefined}
-                onChange={(e) => {
+                onChange={() => {
                   if (completed === undefined) onCompletedChange(true);
                   else if (completed === true) onCompletedChange(false);
                   else onCompletedChange(undefined);
@@ -95,7 +96,11 @@ export default function TodoList({
             }
             label={
               <Typography className="text-slate-300 text-sm font-medium">
-                {completed === undefined ? "All Status" : completed ? "Completed Only" : "Pending Only"}
+                {completed === undefined
+                  ? "All Status"
+                  : completed
+                    ? "Completed Only"
+                    : "Pending Only"}
               </Typography>
             }
           />
@@ -104,81 +109,78 @@ export default function TodoList({
 
       {/* Task List */}
       <div className="relative min-h-[200px]">
-        {loading && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-900/20 backdrop-blur-[2px] rounded-2xl">
-            <Loader2 className="animate-spin text-indigo-400" size={32} />
-          </div>
-        )}
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {todos.length > 0 ? (
-            todos.map((todo) => (
-              <div
-                key={todo._id}
-                className={`glass-card p-4 flex items-center justify-between gap-4 group transition-all ${todo.completed ? "opacity-60" : ""}`}
-              >
-                <div className="flex items-center gap-4 flex-1">
-                  <Checkbox
-                    checked={todo.completed}
-                    onChange={() => onToggleComplete(todo)}
-                    sx={{
-                      color: "rgba(255,255,255,0.2)",
-                      "&.Mui-checked": { color: "#6366f1" },
-                    }}
-                  />
-                  <div className="flex-1 min-w-0">
-                    <Typography
-                      variant="body1"
-                      className={`font-medium truncate ${todo.completed ? "line-through text-slate-500" : "text-slate-200"}`}
-                    >
-                      {todo.title}
-                    </Typography>
-                    <div className="flex items-center gap-2 mt-1">
-                      <div
-                        className="w-2 h-2 rounded-full"
-                        style={{
-                          backgroundColor: priorityConfig[todo.priority]?.color || "#ccc",
-                        }}
-                      />
-                      <span className="text-xs text-slate-500 uppercase tracking-wider font-bold">
-                        {priorityConfig[todo.priority]?.label || "Normal"}
-                      </span>
+        {loading && <TodoListSkeleton />}
+
+        {!loading && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {todos.length > 0
+            ? todos.map((todo) => (
+                <div
+                  key={todo._id}
+                  className={`glass-card p-4 flex items-center justify-between gap-4 group transition-all ${todo.completed ? "opacity-60" : ""}`}
+                >
+                  <div className="flex items-center gap-4 flex-1">
+                    <Checkbox
+                      checked={todo.completed}
+                      onChange={() => onToggleComplete(todo)}
+                      sx={{
+                        color: "rgba(255,255,255,0.2)",
+                        "&.Mui-checked": { color: "#6366f1" },
+                      }}
+                    />
+                    <div className="flex-1 min-w-0">
+                      <Typography
+                        variant="body1"
+                        className={`font-medium truncate ${todo.completed ? "line-through text-slate-500" : "text-slate-200"}`}
+                      >
+                        {todo.title}
+                      </Typography>
+                      <div className="flex items-center gap-2 mt-1">
+                        <div
+                          className="w-2 h-2 rounded-full"
+                          style={{
+                            backgroundColor:
+                              priorityConfig[todo.priority]?.color || "#ccc",
+                          }}
+                        />
+                        <span className="text-xs text-slate-500 uppercase tracking-wider font-bold">
+                          {priorityConfig[todo.priority]?.label || "Normal"}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Tooltip title="Edit">
-                    <IconButton
-                      size="small"
-                      onClick={() => onEdit(todo)}
-                      className="text-indigo-400 hover:bg-indigo-500/10"
-                    >
-                      <Edit size={18} />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title="Delete">
-                    <IconButton
-                      size="small"
-                      onClick={() => onDelete(todo._id)}
-                      className="text-rose-400 hover:bg-rose-500/10"
-                    >
-                      <Trash2 size={18} />
-                    </IconButton>
-                  </Tooltip>
+                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Tooltip title="Edit">
+                      <IconButton
+                        size="small"
+                        onClick={() => onEdit(todo)}
+                        className="text-indigo-400 hover:bg-indigo-500/10"
+                      >
+                        <Edit size={18} />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Delete">
+                      <IconButton
+                        size="small"
+                        onClick={() => onDelete(todo._id)}
+                        className="text-rose-400 hover:bg-rose-500/10"
+                      >
+                        <Trash2 size={18} />
+                      </IconButton>
+                    </Tooltip>
+                  </div>
                 </div>
-              </div>
-            ))
-          ) : (
-            !loading && (
-              <div className="col-span-full py-12 text-center glass-card">
-                <Typography color="text.secondary">
-                  No tasks found. Time to relax!
-                </Typography>
-              </div>
-            )
-          )}
-        </div>
+              ))
+            : !loading && (
+                <div className="col-span-full py-12 text-center glass-card">
+                  <Typography color="text.secondary">
+                    No tasks found. Time to relax!
+                  </Typography>
+                </div>
+              )}
+          </div>
+        )}
       </div>
 
       {/* Pagination */}
