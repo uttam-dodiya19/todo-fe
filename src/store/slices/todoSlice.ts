@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { axiosInstance, getApiErrorMessage } from "@/utils/axiosInstance";
+import axiosInstance, { getApiErrorMessage } from "@/utils/axiosInstance";
 import type { Todo } from "@/types/todo.types";
 
 interface TodoState {
