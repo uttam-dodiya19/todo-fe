@@ -1,18 +1,15 @@
-import * as yup from "yup";
+import * as z from "zod";
 
-export const todoSchema = yup.object({
-  title: yup
-    .string()
+export const todoSchema = z.object({
+  title: z
+    .string("Write the task first")
     .trim()
-    .required("Write the task first")
+    .min(1, "Write the task first")
     .min(3, "Use at least 3 characters"),
-  priority: yup
-    .string()
-    .oneOf(["low", "medium", "high"] as const, "Invalid priority")
-    .required("Priority is required"),
-}).required();
+  priority: z.enum(["low", "medium", "high"], {
+    error: (issue) =>
+      issue.input === undefined ? "Priority is required" : "Invalid priority",
+  }),
+});
 
-export interface TodoFormData {
-  title: string;
-  priority: "low" | "medium" | "high";
-}
+export type TodoFormData = z.infer<typeof todoSchema>;

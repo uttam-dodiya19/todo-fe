@@ -1,24 +1,25 @@
-import * as yup from "yup";
+import * as z from "zod";
 
-const email = yup
-  .string()
+// The string given to z.string() is the message for a missing field.
+const email = z
+  .string("Email is required")
   .trim()
-  .required("Email is required")
-  .email("Enter a valid email");
+  .min(1, "Email is required")
+  .regex(z.regexes.html5Email, "Enter a valid email");
 
-export const loginSchema = yup.object({
+export const loginSchema = z.object({
   email,
-  password: yup.string().required("Password is required"),
+  password: z.string("Password is required").min(1, "Password is required"),
 });
 
-export const registerSchema = yup.object({
-  name: yup.string().trim().required("Name is required"),
+export const registerSchema = z.object({
+  name: z.string("Name is required").trim().min(1, "Name is required"),
   email,
-  password: yup
-    .string()
-    .required("Password is required")
+  password: z
+    .string("Password is required")
+    .min(1, "Password is required")
     .min(6, "Password must be at least 6 characters"),
 });
 
-export type LoginFormData = yup.InferType<typeof loginSchema>;
-export type RegisterFormData = yup.InferType<typeof registerSchema>;
+export type LoginFormData = z.infer<typeof loginSchema>;
+export type RegisterFormData = z.infer<typeof registerSchema>;

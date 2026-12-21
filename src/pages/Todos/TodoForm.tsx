@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@mui/material";
 import { PenLine } from "lucide-react";
 import FormTextField from "@/components/common/FormTextField/FormTextField";
@@ -28,7 +28,7 @@ export default function TodoForm({
   initialData,
 }: TodoFormProps) {
   const { control, handleSubmit, reset, setFocus } = useForm<TodoFormData>({
-    resolver: yupResolver(todoSchema),
+    resolver: zodResolver(todoSchema),
     defaultValues: { title: "", priority: "low" },
   });
 
