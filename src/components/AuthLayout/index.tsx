@@ -30,16 +30,27 @@ export default function AuthLayout({
   children,
 }: AuthLayoutProps) {
   return (
-    <main className="grid min-h-screen lg:grid-cols-2">
-      <div className="flex flex-col bg-white px-6 py-6 sm:px-10">
+    <main className="flex min-h-dvh flex-col lg:grid lg:grid-cols-2">
+      {/* Phones get a short blue header; the list preview is for wider screens. */}
+      <header className="bg-pen px-6 pt-8 pb-14 text-white sm:hidden">
         <p className="flex items-center gap-2 font-semibold">
+          <Mark checked inverse />
+          TaskFlow
+        </p>
+        <p className="mt-8 text-3xl font-medium tracking-tight text-balance">
+          Write it down, then tick it off
+        </p>
+      </header>
+
+      <div className="flex flex-col bg-white px-6 py-6 max-sm:-mt-6 max-sm:flex-1 max-sm:rounded-t-2xl sm:px-10">
+        <p className="flex items-center gap-2 font-semibold max-sm:hidden">
           <Mark checked />
           TaskFlow
         </p>
         <form
           onSubmit={onSubmit}
           noValidate
-          className="m-auto flex w-full max-w-sm flex-col gap-4 py-10"
+          className="m-auto flex w-full max-w-sm flex-col gap-4 py-10 max-sm:mt-0 max-sm:py-2"
         >
           <h1 className="text-3xl font-medium tracking-tight">{title}</h1>
           {children}
@@ -50,7 +61,7 @@ export default function AuthLayout({
         </form>
       </div>
 
-      <div className="hidden items-center bg-pen px-12 py-12 text-white lg:flex">
+      <div className="flex flex-1 items-center bg-pen px-12 py-10 text-white max-sm:hidden lg:py-12">
         <div className="mx-auto w-full max-w-md">
           <h2 className="text-4xl font-medium tracking-tight text-balance">
             Write it down, then tick it off

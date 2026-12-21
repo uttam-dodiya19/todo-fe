@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Pagination } from "@mui/material";
+import { Pagination, useMediaQuery } from "@mui/material";
 import dayjs from "dayjs";
 import TodoForm from "@/pages/Todos/TodoForm";
 import TodoFilters from "@/pages/Todos/TodoFilters";
@@ -20,6 +20,7 @@ import { toast } from "react-toastify";
 
 export default function TodosPage() {
   const dispatch = useAppDispatch();
+  const isPhone = useMediaQuery("(width < 40rem)");
   const { todos, loading, error, currentTodo, total, totalPages } =
     useAppSelector((state) => state.todos);
 
@@ -146,14 +147,17 @@ export default function TodosPage() {
     Boolean(search) || priority !== "all" || completed !== undefined;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10">
-      <aside className="flex flex-col gap-6">
+    <div
+      // room under the list for the docked add line on phones
+      className={`grid gap-4 sm:gap-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10 ${currentTodo ? "max-sm:pb-36" : "max-sm:pb-20"}`}
+    >
+      <aside className="flex flex-col gap-4 lg:gap-6">
         <header>
-          <h1 className="text-3xl font-medium tracking-tight">
+          <h1 className="text-2xl font-medium tracking-tight sm:text-3xl">
             {dayjs().format("dddd")} <br className="max-lg:hidden" />
             {dayjs().format("D MMMM")}
           </h1>
-          <p className="mt-2 text-sm text-muted tabular-nums">
+          <p className="mt-1 text-sm text-muted tabular-nums sm:mt-2">
             Showing {todos.length} of {total} {total === 1 ? "task" : "tasks"}
           </p>
         </header>
@@ -183,7 +187,7 @@ export default function TodosPage() {
                 ? "Your tasks didn't load. Refresh the page to try again"
                 : filtered
                 ? "No tasks match these filters"
-                : "Nothing on your list. Write the first task on the line above"
+                : "Nothing on your list. Add your first task"
             }
             onEdit={handleEdit}
             onDelete={handleDelete}
@@ -196,6 +200,7 @@ export default function TodosPage() {
             page={currentPage}
             onChange={(_, value) => setCurrentPage(value)}
             color="primary"
+            siblingCount={isPhone ? 0 : 1}
             className="self-center"
           />
         )}

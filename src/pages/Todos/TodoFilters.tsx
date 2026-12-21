@@ -22,12 +22,12 @@ export default function TodoFilters({
   const status = completed === undefined ? "all" : completed ? "done" : "open";
 
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-1">
       <ToggleButtonGroup
         exclusive
         fullWidth
         size="small"
-        className="col-span-2 lg:col-span-1"
+        className="col-span-2 md:col-span-1"
         aria-label="Status"
         value={status}
         onChange={(_, value: string | null) => {

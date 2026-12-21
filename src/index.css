@@ -35,8 +35,14 @@
     display: flex;
     flex: none;
     justify-content: center;
-    width: 3.5rem;
+    width: 2.75rem;
     border-right: 1px solid var(--color-gutter);
+  }
+
+  @media (width >= 40rem) {
+    .gutter {
+      width: 3.5rem;
+    }
   }
 
   .highlight {
@@ -57,9 +63,72 @@
   }
 }
 
-/* toasts use the app font; set here so the library's :root default can't win */
+/* Toasts look like one row of the ruled pad, with the icon in the margin.
+   Unlayered and doubly classed, so they beat the library's own stylesheet. */
 .Toastify {
   --toastify-font-family: var(--font-sans);
+  --toastify-text-color-light: var(--color-ink);
+  --toastify-toast-width: 22rem;
+  --toastify-toast-min-height: 3.5rem;
+  --toastify-toast-bd-radius: 0.75rem;
+  --toastify-toast-shadow: 0 8px 24px rgb(23 25 30 / 0.12);
+  --toastify-color-progress-light: var(--color-pen);
+  --toastify-color-progress-success: var(--color-pen);
+  --toastify-color-progress-info: var(--color-pen);
+  --toastify-color-progress-warning: var(--color-pen);
+  --toastify-color-progress-error: #d32f2f;
+  --toastify-color-progress-bgo: 0.15;
+}
+
+.Toastify .Toastify__toast {
+  padding: 0.875rem 3rem 0.875rem 0;
+  border: 1px solid var(--color-rule);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.Toastify .Toastify__toast-icon {
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  margin-block: -0.875rem;
+  margin-inline-end: 0.875rem;
+  border-right: 1px solid var(--color-gutter);
+  color: var(--color-pen);
+}
+
+.Toastify .Toastify__toast--error .Toastify__toast-icon {
+  color: #d32f2f;
+}
+
+.Toastify .Toastify__close-button {
+  top: 50%;
+  right: 0.5rem;
+  translate: 0 -50%;
+  padding: 0.5rem;
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+/* starts at the margin line and stops short of the rounded corner */
+.Toastify .Toastify__progress-bar--wrp {
+  left: 3rem;
+  width: calc(100% - 3.75rem);
+  height: 2px;
+}
+
+/* phones: the library goes edge to edge; keep the slip shape */
+@media (max-width: 480px) {
+  .Toastify .Toastify__toast-container {
+    box-sizing: border-box;
+    padding: 0.75rem 0.75rem 0;
+  }
+
+  .Toastify .Toastify__toast {
+    margin-bottom: 0.5rem;
+    border-radius: var(--toastify-toast-bd-radius);
+  }
 }
 
 a:focus-visible {
@@ -70,5 +139,9 @@ a:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .strike {
     transition: none;
+  }
+
+  .Toastify .Toastify--animate {
+    animation-duration: 1ms;
   }
 }
