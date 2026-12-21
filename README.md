@@ -1,73 +1,115 @@
-# React + TypeScript + Vite
+# TaskFlow web app
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The frontend for the TaskFlow todo app. Register or sign in, then add, edit, finish, search and filter your tasks. It works on phones, tablets and desktops.
 
-Currently, two official plugins are available:
+It needs the API in [`../todo-be`](../todo-be/README.md) to be running.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Built with
 
-## React Compiler
+React 19, TypeScript, Vite 8, MUI 9 and Tailwind CSS 4, Redux Toolkit, React Router 7, React Hook Form with Zod, Axios and react-toastify.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Requirements
 
-## Expanding the ESLint configuration
+Node.js 20.19+, 22.13+ or 24+.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Setup
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+npm install
+cp .env.example .env
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Set the API address in `.env`:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```dotenv
+VITE_API_URL=http://localhost:3000
 ```
+
+Then start the app and open `http://localhost:5173`:
+
+```sh
+npm run dev
+```
+
+The API only accepts requests from addresses listed in its `FRONT_END_URL`, so that list must include `http://localhost:5173`, with no trailing slash. Otherwise the browser reports a CORS error.
+
+Restart the dev server after editing `.env`.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Type-checks and builds into `dist/` |
+| `npm run preview` | Serves the built app at `http://localhost:4173` (add this address to the API's `FRONT_END_URL`) |
+| `npm run lint` | Runs ESLint |
+
+## Testing on a phone
+
+The dev server is visible to your local network. With the phone on the same network, and using your computer's IP address in place of `192.168.1.20`:
+
+1. Set `VITE_API_URL=http://192.168.1.20:3000`.
+2. Add `http://192.168.1.20:5173` to the API's `FRONT_END_URL`.
+3. Restart both servers and open `http://192.168.1.20:5173` on the phone.
+
+Because the dev server is visible to the network, run it only on networks you trust.
+
+## Pages
+
+| Path | Page | Who can open it |
+| --- | --- | --- |
+| `/login` | Sign in | Signed out |
+| `/register` | Create an account | Signed out |
+| `/todos` | Task list | Signed in |
+
+Any other path leads to `/todos`, or to `/login` when signed out.
+
+## How sign-in works
+
+- Register and log in return a user and a token, which are kept in `localStorage`. Only `src/utils/authStorage.ts` reads or writes them, so a later move to cookies starts there.
+- `src/utils/axiosInstance.ts` adds `Authorization: Bearer <token>` to each request.
+- A `401` from any request outside `/auth/` removes the stored login and returns to `/login`.
+- Reloading the page keeps you signed in.
+
+## Forms and errors
+
+- Form rules are Zod schemas in `src/utils/authValidation.ts` and `src/utils/todoValidation.ts`. Their messages appear under the field.
+- Errors from the API appear as toast messages. `getApiErrorMessage` reads the `message` from the response.
+
+## Project structure
+
+```text
+src/
+├── components/   # Shared UI: form fields, sign-in layout, toasts, search, loading skeleton
+├── context/      # AuthProvider: current user, login, logout
+├── hooks/        # useAuth, useDebounce
+├── layout/       # Header and page shell
+├── pages/        # Login, Register, Todos
+├── routes/       # Route list and signed-in / signed-out guards
+├── services/     # Register and login requests
+├── store/        # Redux store; the todo slice makes the todo requests
+├── types/
+├── utils/        # Axios setup, stored login, validation, route paths
+├── index.css     # Tailwind theme and custom styles
+├── theme.ts      # MUI theme
+└── main.tsx      # Entry point
+```
+
+`@/` in an import means `src/`.
+
+Colors and the font are set in two places, `src/index.css` for Tailwind and `src/theme.ts` for MUI. Change both together.
+
+## Adding a page
+
+1. Create the component in `src/pages/`.
+2. Add its path to `ROUTES` in `src/utils/constants.ts`.
+3. Add it to `src/routes/routeConfig.tsx`. Pages listed there require sign-in.
+
+## Deploying
+
+Run `npm run build` and serve `dist/`. `VITE_API_URL` is fixed at build time, so set it before building. Configure the host to return `index.html` for every path, or reloading `/todos` shows "not found".
+
+## Not included yet
+
+- **Dashboard.** It is switched off. Its files (`src/pages/Dashboard/`, `src/components/StatCard/`, `src/components/common/Charts/`) are still there, but need restyling before use: they rely on a `glass-card` class that no longer exists.
+- **Automated tests.**
