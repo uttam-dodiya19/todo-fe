@@ -1,12 +1,12 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Box, Button } from "@mui/material";
-import { Plus, Save } from "lucide-react";
-import FormTextField from "../../components/common/FormTextField/FormTextField";
-import SelectField from "../../components/common/SelectField/SelectField";
-import { todoSchema, type TodoFormData } from "../../utils/todoValidation";
-import type { Todo } from "../../types/todo.types";
+import { Button } from "@mui/material";
+import { PenLine } from "lucide-react";
+import FormTextField from "@/components/common/FormTextField/FormTextField";
+import SelectField from "@/components/common/SelectField/SelectField";
+import { todoSchema, type TodoFormData } from "@/utils/todoValidation";
+import type { Todo } from "@/types/todo.types";
 
 const priorityOptions = [
   { value: "low", label: "Low" },
@@ -16,36 +16,29 @@ const priorityOptions = [
 
 type TodoFormProps = {
   onSubmit: (data: TodoFormData) => void;
+  onCancel: () => void;
   initialData?: Todo | null;
-  isLoading?: boolean;
 };
 
+// The first line of the sheet: write a new task, or rewrite the one being edited.
 export default function TodoForm({
   onSubmit,
+  onCancel,
   initialData,
-  isLoading,
 }: TodoFormProps) {
-  const { control, handleSubmit, reset } = useForm<TodoFormData>({
+  const { control, handleSubmit, reset, setFocus } = useForm<TodoFormData>({
     resolver: yupResolver(todoSchema),
-    defaultValues: {
-      title: "",
-      priority: "low",
-    },
+    defaultValues: { title: "", priority: "low" },
   });
 
   useEffect(() => {
-    if (initialData) {
-      reset({
-        title: initialData.title,
-        priority: initialData.priority,
-      });
-    } else {
-      reset({
-        title: "",
-        priority: "low",
-      });
-    }
-  }, [initialData, reset]);
+    reset({
+      title: initialData?.title ?? "",
+      priority: initialData?.priority ?? "low",
+    });
+    // also scrolls back up when the edited task is far down the list
+    if (initialData) setFocus("title");
+  }, [initialData, reset, setFocus]);
 
   const onFormSubmit = (data: TodoFormData) => {
     onSubmit(data);
@@ -53,42 +46,38 @@ export default function TodoForm({
   };
 
   return (
-    <Box
-      component="form"
-      onSubmit={handleSubmit(onFormSubmit)}
-      className="glass-card p-6 flex flex-col md:flex-row gap-4 items-start"
-    >
-      <div className="flex-1 w-full">
-        <FormTextField
-          name="title"
-          control={control}
-          label="What needs to be done?"
-          autoComplete="off"
-        />
+    <form onSubmit={handleSubmit(onFormSubmit)} noValidate className="ruled">
+      <div className="gutter pt-5 text-pen">
+        <PenLine size={18} strokeWidth={1.5} aria-hidden="true" />
       </div>
-      <div className="w-full md:w-64">
-        <SelectField
-          name="priority"
-          control={control}
-          label="Priority"
-          options={priorityOptions}
-        />
+      <div className="flex min-w-0 flex-1 flex-col gap-2 p-3 md:flex-row md:items-start">
+        <div className="min-w-0 flex-1">
+          <FormTextField
+            name="title"
+            control={control}
+            label={initialData ? "Edit task" : "Add a task"}
+            autoComplete="off"
+          />
+        </div>
+        <div className="flex flex-wrap items-start gap-2">
+          <div className="w-28">
+            <SelectField
+              name="priority"
+              control={control}
+              label="Priority"
+              options={priorityOptions}
+            />
+          </div>
+          <Button type="submit" variant="contained">
+            {initialData ? "Save" : "Add task"}
+          </Button>
+          {initialData && (
+            <Button color="inherit" onClick={onCancel}>
+              Cancel
+            </Button>
+          )}
+        </div>
       </div>
-      <Button
-        type="submit"
-        variant="contained"
-        disabled={isLoading}
-        startIcon={initialData ? <Save size={18} /> : <Plus size={18} />}
-        className="btn-primary h-14 w-full md:w-auto px-8"
-        sx={{
-          background: "linear-gradient(135deg, #6366f1, #a855f7) !important",
-          height: "56px",
-          borderRadius: "12px",
-          boxShadow: "0 4px 14px 0 rgba(99, 102, 241, 0.39)",
-        }}
-      >
-        {initialData ? "Save Changes" : "Add Task"}
-      </Button>
-    </Box>
+    </form>
   );
 }

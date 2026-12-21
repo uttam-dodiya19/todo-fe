@@ -3,8 +3,9 @@ import * as yup from "yup";
 export const todoSchema = yup.object({
   title: yup
     .string()
-    .required("Title is required")
-    .min(1, "Title cannot be empty"),
+    .trim()
+    .required("Write the task first")
+    .min(3, "Use at least 3 characters"),
   priority: yup
     .string()
     .oneOf(["low", "medium", "high"] as const, "Invalid priority")

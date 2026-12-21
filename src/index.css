@@ -1,109 +1,74 @@
 @import "tailwindcss";
 
-:root {
-  --primary: #6366f1;
-  --primary-hover: #4f46e5;
-  --bg-dark: #0f172a;
-  --card-bg: rgba(30, 41, 59, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --accent-purple: #a855f7;
-  --accent-cyan: #06b6d4;
-  --success: #10b981;
-  --warning: #f59e0b;
-  --danger: #ef4444;
+/* A ruled pad: neutral paper, one pen colour, a highlighter for high priority.
+   theme.ts repeats these values for MUI. */
+@theme {
+  --font-sans: "Schibsted Grotesk", system-ui, sans-serif;
+  --color-ink: #17191e;
+  --color-muted: #5d636e;
+  --color-rule: #e2e4e9;
+  --color-pen: #2443b0;
+  --color-gutter: #e9a9ae;
+  --color-highlight: #ffe45e;
 }
 
-body {
-  background: radial-gradient(circle at top right, #1e1b4b, #0f172a);
-  color: var(--text-main);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  margin: 0;
-  min-height: 100vh;
-  -webkit-font-smoothing: antialiased;
+@layer components {
+  .sheet {
+    background: #fff;
+    border: 1px solid var(--color-rule);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  }
+
+  .ruled {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .ruled:last-child {
+    border-bottom: 0;
+  }
+
+  /* The margin line down the left of the sheet; ticks live inside it. */
+  .gutter {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    width: 3.5rem;
+    border-right: 1px solid var(--color-gutter);
+  }
+
+  .highlight {
+    background: linear-gradient(transparent 45%, var(--color-highlight) 45% 92%, transparent 92%);
+    padding-inline: 2px;
+    margin-inline: -2px;
+  }
+
+  /* Drawn left to right when a task is ticked, across wrapped lines too. */
+  .strike {
+    background: linear-gradient(var(--color-pen), var(--color-pen)) no-repeat 0 55% / 0 1.5px;
+    transition: background-size 350ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .strike[data-done="true"] {
+    background-size: 100% 1.5px;
+    color: var(--color-muted);
+  }
 }
 
-.glass-card {
-  background: var(--card-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--glass-border);
-  border-radius: 1rem;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+/* toasts use the app font; set here so the library's :root default can't win */
+.Toastify {
+  --toastify-font-family: var(--font-sans);
 }
 
-.glass-card:hover {
-  border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-2px);
+a:focus-visible {
+  outline: 2px solid var(--color-pen);
+  outline-offset: 2px;
 }
 
-.btn-primary {
-  background: linear-gradient(135deg, var(--primary), var(--accent-purple));
-  color: white;
-  padding: 0.5rem 1.5rem;
-  border-radius: 0.5rem;
-  font-weight: 600;
-  transition: all 0.3s ease;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.btn-primary:hover {
-  box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
-  transform: scale(1.02);
-}
-
-.nav-link {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  border-radius: 0.75rem;
-  color: var(--text-muted);
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.nav-link:hover, .nav-link.active {
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--text-main);
-}
-
-.nav-link.active {
-  background: rgba(99, 102, 241, 0.15);
-  color: var(--primary);
-  border-left: 3px solid var(--primary);
-}
-
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-/* Animations */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.4s ease-out forwards;
+@media (prefers-reduced-motion: reduce) {
+  .strike {
+    transition: none;
+  }
 }

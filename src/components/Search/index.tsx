@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { TextField } from "@mui/material";
 import { Search as SearchIcon } from "lucide-react";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -24,9 +24,10 @@ const Search = ({ onSearch, placeholder, initialValue = "" }: SearchProps) => {
       value={inputValue}
       onChange={(e) => setInputValue(e.target.value)}
       slotProps={{
+        htmlInput: { "aria-label": "Search tasks" },
         input: {
           startAdornment: (
-            <SearchIcon size={18} className="mr-2 text-slate-400" />
+            <SearchIcon size={16} strokeWidth={1.5} className="mr-2 text-muted" />
           ),
         },
       }}

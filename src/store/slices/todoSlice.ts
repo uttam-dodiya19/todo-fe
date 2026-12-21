@@ -108,6 +108,7 @@ const todoSlice = createSlice({
   name: "todos",
   initialState,
   reducers: {
+    resetTodos: () => initialState,
     clearCurrentTodo: (state) => {
       state.currentTodo = null;
     },
@@ -140,5 +141,5 @@ const todoSlice = createSlice({
   },
 });
 
-export const { clearCurrentTodo, updateTodos } = todoSlice.actions;
+export const { resetTodos, clearCurrentTodo, updateTodos } = todoSlice.actions;
 export default todoSlice.reducer;

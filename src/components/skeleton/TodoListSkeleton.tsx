@@ -1,70 +1,19 @@
-import { Box, Skeleton } from "@mui/material";
+import { Skeleton } from "@mui/material";
+
+const widths = ["62%", "78%", "55%", "70%", "48%"];
 
 export default function TodoListSkeleton() {
-  // Create 6 skeleton items to fill the grid
-  const skeletonItems = Array.from({ length: 6 });
-
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      {skeletonItems.map((_, index) => (
-        <Box
-          key={index}
-          className="glass-card p-4 flex items-center justify-between gap-4"
-          sx={{ background: "rgba(255, 255, 255, 0.03)" }}
-        >
-          <div className="flex items-center gap-4 flex-1">
-            {/* Checkbox Skeleton */}
-            <Skeleton
-              variant="circular"
-              width={24}
-              height={24}
-              sx={{ bgcolor: "rgba(255, 255, 255, 0.05)" }}
-            />
-            
-            <div className="flex-1 min-w-0">
-              {/* Title Skeleton */}
-              <Skeleton
-                variant="text"
-                width="70%"
-                height={24}
-                sx={{ bgcolor: "rgba(255, 255, 255, 0.05)" }}
-              />
-              
-              <div className="flex items-center gap-2 mt-1">
-                {/* Priority Dot Skeleton */}
-                <Skeleton
-                  variant="circular"
-                  width={8}
-                  height={8}
-                  sx={{ bgcolor: "rgba(255, 255, 255, 0.05)" }}
-                />
-                {/* Priority Label Skeleton */}
-                <Skeleton
-                  variant="text"
-                  width="40px"
-                  height={16}
-                  sx={{ bgcolor: "rgba(255, 255, 255, 0.05)" }}
-                />
-              </div>
-            </div>
+    <div aria-label="Loading tasks" role="status">
+      {widths.map((width) => (
+        <div key={width} className="ruled">
+          <div className="gutter items-center py-3">
+            <Skeleton variant="rounded" width={16} height={16} />
           </div>
-
-          <div className="flex items-center gap-2">
-            {/* Action Buttons Skeletons */}
-            <Skeleton
-              variant="circular"
-              width={32}
-              height={32}
-              sx={{ bgcolor: "rgba(255, 255, 255, 0.05)" }}
-            />
-            <Skeleton
-              variant="circular"
-              width={32}
-              height={32}
-              sx={{ bgcolor: "rgba(255, 255, 255, 0.05)" }}
-            />
+          <div className="flex-1 px-4 py-3">
+            <Skeleton variant="text" width={width} />
           </div>
-        </Box>
+        </div>
       ))}
     </div>
   );

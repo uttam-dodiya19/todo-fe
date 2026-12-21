@@ -1,11 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
-import { Box, Typography } from "@mui/material";
+import { Pagination } from "@mui/material";
 import dayjs from "dayjs";
 import TodoForm from "@/pages/Todos/TodoForm";
+import TodoFilters from "@/pages/Todos/TodoFilters";
 import TodoList from "@/pages/Todos/TodoList";
 import type { Todo, SingleTodoResponse } from "@/types/todo.types";
 import type { TodoFormData } from "@/utils/todoValidation";
-import { Sparkles } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   fetchTodos,
@@ -20,18 +20,31 @@ import { toast } from "react-toastify";
 
 export default function TodosPage() {
   const dispatch = useAppDispatch();
-  const { todos, loading, currentTodo, total, totalPages } = useAppSelector(
-    (state) => state.todos,
-  );
+  const { todos, loading, error, currentTodo, total, totalPages } =
+    useAppSelector((state) => state.todos);
 
   const [search, setSearch] = useState("");
   const [priority, setPriority] = useState<string>("all");
   const [completed, setCompleted] = useState<boolean | undefined>(undefined);
   const [currentPage, setCurrentPage] = useState(1);
 
+  // A new filter starts again from page 1. Stable, because Search has it in an effect.
+  const changeSearch = useCallback((value: string) => {
+    setSearch(value);
+    setCurrentPage(1);
+  }, []);
+  const changePriority = (value: string) => {
+    setPriority(value);
+    setCurrentPage(1);
+  };
+  const changeCompleted = (value: boolean | undefined) => {
+    setCompleted(value);
+    setCurrentPage(1);
+  };
+
   const loadTodos = useCallback(() => {
     const controller = new AbortController();
-    const params: unknown = {
+    const params = {
       page: currentPage,
       search: search || undefined,
       priority: priority === "all" ? undefined : priority,
@@ -44,6 +57,12 @@ export default function TodosPage() {
   useEffect(() => {
     loadTodos();
   }, [loadTodos]);
+
+  useEffect(() => {
+    if (error) {
+      toast.error(`Couldn't load your tasks: ${error}`, { toastId: "load" });
+    }
+  }, [error]);
 
   const handleCreate = (data: TodoFormData) => {
     dispatch(createTodo(data))
@@ -123,71 +142,64 @@ export default function TodosPage() {
       });
   };
 
+  const filtered =
+    Boolean(search) || priority !== "all" || completed !== undefined;
+
   return (
-    <Box className="space-y-10">
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <Sparkles className="text-amber-400" size={20} />
-            <Typography
-              variant="overline"
-              className="text-slate-400 font-bold tracking-widest"
-            >
-              {dayjs().format("MMM D, YYYY, h:mm A")}
-            </Typography>
-          </div>
-          <Typography
-            variant="h3"
-            component="h1"
-            className="font-extrabold text-white"
-          >
-            Focus on your{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">
-              Goals
-            </span>
-          </Typography>
-        </div>
-      </header>
-
-      <section className="space-y-4">
-        <Typography
-          variant="h6"
-          className="text-slate-200 font-semibold flex items-center gap-2"
-        >
-          {currentTodo ? "Edit Task" : "Create New Task"}
-        </Typography>
-        <TodoForm
-          onSubmit={currentTodo ? handleUpdate : handleCreate}
-          initialData={currentTodo}
-        />
-      </section>
-
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <Typography variant="h6" className="text-slate-200 font-semibold">
-            Active Tasks
-          </Typography>
-          <Typography variant="body2" className="text-slate-500">
-            Showing {todos.length} of {total} tasks
-          </Typography>
-        </div>
-        <TodoList
-          todos={todos}
-          loading={loading}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          onToggleComplete={handleToggleComplete}
+    <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10">
+      <aside className="flex flex-col gap-6">
+        <header>
+          <h1 className="text-3xl font-medium tracking-tight">
+            {dayjs().format("dddd")} <br className="max-lg:hidden" />
+            {dayjs().format("D MMMM")}
+          </h1>
+          <p className="mt-2 text-sm text-muted tabular-nums">
+            Showing {todos.length} of {total} {total === 1 ? "task" : "tasks"}
+          </p>
+        </header>
+        <TodoFilters
           search={search}
-          onSearchChange={setSearch}
+          onSearchChange={changeSearch}
           priority={priority}
-          onPriorityChange={setPriority}
+          onPriorityChange={changePriority}
           completed={completed}
-          onCompletedChange={setCompleted}
-          page={currentPage}
-          onPageChange={setCurrentPage}
-          totalPages={totalPages}
+          onCompletedChange={changeCompleted}
         />
+      </aside>
+
+      <section aria-label="Your list" className="flex min-w-0 flex-col gap-4">
+        <div className="sheet overflow-hidden">
+          <TodoForm
+            onSubmit={currentTodo ? handleUpdate : handleCreate}
+            onCancel={() => dispatch(clearCurrentTodo())}
+            initialData={currentTodo}
+          />
+          <TodoList
+            todos={todos}
+            loading={loading}
+            editingId={currentTodo?._id}
+            emptyMessage={
+              error
+                ? "Your tasks didn't load. Refresh the page to try again"
+                : filtered
+                ? "No tasks match these filters"
+                : "Nothing on your list. Write the first task on the line above"
+            }
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            onToggleComplete={handleToggleComplete}
+          />
+        </div>
+        {totalPages > 1 && (
+          <Pagination
+            count={totalPages}
+            page={currentPage}
+            onChange={(_, value) => setCurrentPage(value)}
+            color="primary"
+            className="self-center"
+          />
+        )}
       </section>
-    </Box>
+    </div>
   );
 }
