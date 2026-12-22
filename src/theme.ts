@@ -19,7 +19,7 @@ export const appTheme = createTheme({
     divider: rule,
   },
   typography: {
-    fontFamily: '"Schibsted Grotesk", system-ui, sans-serif',
+    fontFamily: '"Kalam", system-ui, sans-serif',
     button: { textTransform: "none", fontWeight: 500 },
   },
   shape: { borderRadius: 8 },

@@ -3,7 +3,7 @@
 /* A ruled pad: neutral paper, one pen colour, a highlighter for high priority.
    theme.ts repeats these values for MUI. */
 @theme {
-  --font-sans: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-sans: "Kalam", system-ui, sans-serif;
   --color-ink: #17191e;
   --color-muted: #5d636e;
   --color-rule: #e2e4e9;
