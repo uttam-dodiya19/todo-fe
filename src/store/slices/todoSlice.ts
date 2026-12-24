@@ -131,6 +131,8 @@ const todoSlice = createSlice({
         state.totalPages = action.payload.totalPages;
       })
       .addCase(fetchTodos.rejected, (state, action) => {
+        // A cancelled request has been replaced; the newer one owns `loading`.
+        if (action.meta.aborted) return;
         state.loading = false;
         state.error = action.payload as string;
       })

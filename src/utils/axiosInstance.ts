@@ -7,7 +7,6 @@ const axiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   headers: { "Content-Type": "application/json" },
   timeout: 15_000,
-  withCredentials: true,
 });
 
 axiosInstance.interceptors.request.use(
@@ -28,7 +27,9 @@ axiosInstance.interceptors.response.use(
     const isAuthCall = error.config?.url?.startsWith("/auth/");
     if (error.response?.status === 401 && !isAuthCall) {
       clearAuth();
-      window.location.assign(ROUTES.LOGIN);
+      if (window.location.pathname !== ROUTES.LOGIN) {
+        window.location.assign(ROUTES.LOGIN);
+      }
     }
     return Promise.reject(error);
   },
