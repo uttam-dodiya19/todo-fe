@@ -3,12 +3,10 @@ import {
   createAsyncThunk,
   type PayloadAction,
 } from "@reduxjs/toolkit";
-import axiosInstance, { getApiErrorMessage } from "@/utils/axiosInstance";
-import type {
-  Todo,
-  TodoResponse,
-  SingleTodoResponse,
-} from "@/types/todo.types";
+import * as todoService from "@/services/todoService";
+import { getApiErrorMessage } from "@/utils/axiosInstance";
+import type { Todo, TodoQuery, TodoUpdate } from "@/types/todo.types";
+import type { TodoFormData } from "@/utils/todoValidation";
 
 interface TodoState {
   todos: Todo[];
@@ -16,7 +14,6 @@ interface TodoState {
   loading: boolean;
   error: string | null;
   total: number;
-  page: number;
   totalPages: number;
 }
 
@@ -26,24 +23,14 @@ const initialState: TodoState = {
   loading: false,
   error: null,
   total: 0,
-  page: 1,
   totalPages: 0,
 };
 
 export const fetchTodos = createAsyncThunk(
   "todos/fetchTodos",
-  async (
-    params: {
-      completed?: boolean;
-      priority?: string;
-      search?: string;
-      page?: number;
-    },
-    { rejectWithValue, signal },
-  ) => {
+  async (params: TodoQuery, { rejectWithValue, signal }) => {
     try {
-      const response = await axiosInstance.get("/todos", { params, signal });
-      return response.data as TodoResponse;
+      return await todoService.getTodos(params, signal);
     } catch (error: unknown) {
       return rejectWithValue(getApiErrorMessage(error));
     }
@@ -54,8 +41,7 @@ export const fetchTodoById = createAsyncThunk(
   "todos/fetchTodoById",
   async (id: string, { rejectWithValue }) => {
     try {
-      const response = await axiosInstance.get(`/todos/${id}`);
-      return response.data as SingleTodoResponse;
+      return await todoService.getTodoById(id);
     } catch (error: unknown) {
       return rejectWithValue(getApiErrorMessage(error));
     }
@@ -64,13 +50,9 @@ export const fetchTodoById = createAsyncThunk(
 
 export const createTodo = createAsyncThunk(
   "todos/createTodo",
-  async (
-    todo: { title: string; priority: "low" | "medium" | "high" },
-    { rejectWithValue },
-  ) => {
+  async (todo: TodoFormData, { rejectWithValue }) => {
     try {
-      const response = await axiosInstance.post("/todos", todo);
-      return response.data as SingleTodoResponse;
+      return await todoService.createTodo(todo);
     } catch (error: unknown) {
       return rejectWithValue(getApiErrorMessage(error));
     }
@@ -80,12 +62,11 @@ export const createTodo = createAsyncThunk(
 export const updateTodo = createAsyncThunk(
   "todos/updateTodo",
   async (
-    { id, data }: { id: string; data: Partial<Todo> },
+    { id, data }: { id: string; data: TodoUpdate },
     { rejectWithValue },
   ) => {
     try {
-      const response = await axiosInstance.put(`/todos/${id}`, data);
-      return response.data as SingleTodoResponse;
+      return await todoService.updateTodo(id, data);
     } catch (error: unknown) {
       return rejectWithValue(getApiErrorMessage(error));
     }
@@ -96,8 +77,8 @@ export const deleteTodo = createAsyncThunk(
   "todos/deleteTodo",
   async (id: string, { rejectWithValue }) => {
     try {
-      const response = await axiosInstance.delete(`/todos/${id}`);
-      return { id, message: response.data.message };
+      const { message } = await todoService.deleteTodo(id);
+      return { id, message };
     } catch (error: unknown) {
       return rejectWithValue(getApiErrorMessage(error));
     }
@@ -112,8 +93,13 @@ const todoSlice = createSlice({
     clearCurrentTodo: (state) => {
       state.currentTodo = null;
     },
-    updateTodos: (state, action: PayloadAction<Todo[]>) => {
-      state.todos = action.payload;
+    // Changes one task only, so undoing it can't bring back an older list.
+    setTodoCompleted: (
+      state,
+      action: PayloadAction<{ id: string; completed: boolean }>,
+    ) => {
+      const todo = state.todos.find((t) => t._id === action.payload.id);
+      if (todo) todo.completed = action.payload.completed;
     },
   },
   extraReducers: (builder) => {
@@ -127,7 +113,6 @@ const todoSlice = createSlice({
         state.loading = false;
         state.todos = action.payload.data;
         state.total = action.payload.total;
-        state.page = action.payload.page;
         state.totalPages = action.payload.totalPages;
       })
       .addCase(fetchTodos.rejected, (state, action) => {
@@ -137,11 +122,15 @@ const todoSlice = createSlice({
         state.error = action.payload as string;
       })
 
+      .addCase(fetchTodoById.pending, (state) => {
+        state.currentTodo = null;
+      })
       .addCase(fetchTodoById.fulfilled, (state, action) => {
         state.currentTodo = action.payload.data;
       });
   },
 });
 
-export const { resetTodos, clearCurrentTodo, updateTodos } = todoSlice.actions;
+export const { resetTodos, clearCurrentTodo, setTodoCompleted } =
+  todoSlice.actions;
 export default todoSlice.reducer;

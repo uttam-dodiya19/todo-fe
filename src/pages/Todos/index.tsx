@@ -14,7 +14,7 @@ import {
   deleteTodo,
   fetchTodoById,
   clearCurrentTodo,
-  updateTodos,
+  setTodoCompleted,
 } from "@/store/slices/todoSlice";
 import { toast } from "react-toastify";
 
@@ -28,6 +28,9 @@ export default function TodosPage() {
   const [priority, setPriority] = useState<string>("all");
   const [completed, setCompleted] = useState<boolean | undefined>(undefined);
   const [currentPage, setCurrentPage] = useState(1);
+  // Bumped after a change, so the reload uses the filters set by then.
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((key) => key + 1);
 
   // A new filter starts again from page 1. Stable, because Search has it in an effect.
   const changeSearch = useCallback((value: string) => {
@@ -43,21 +46,28 @@ export default function TodosPage() {
     setCurrentPage(1);
   };
 
-  const loadTodos = useCallback(() => {
-    const controller = new AbortController();
-    const params = {
-      page: currentPage,
-      search: search || undefined,
-      priority: priority === "all" ? undefined : priority,
-      completed: completed === undefined ? undefined : completed,
-    };
-    dispatch(fetchTodos(params, { signal: controller.signal }));
-    return () => controller.abort();
-  }, [dispatch, currentPage, search, priority, completed]);
-
   useEffect(() => {
-    loadTodos();
-  }, [loadTodos]);
+    const request = dispatch(
+      fetchTodos({
+        page: currentPage,
+        search: search || undefined,
+        priority:
+          priority === "all" ? undefined : (priority as Todo["priority"]),
+        completed,
+      }),
+    );
+    request
+      .unwrap()
+      .then(({ totalPages }) => {
+        // e.g. the last task on the last page was just deleted
+        const lastPage = Math.max(totalPages, 1);
+        if (currentPage > lastPage) setCurrentPage(lastPage);
+      })
+      .catch(() => {}); // failures show through `error`; cancelling is expected
+    return () => {
+      request.abort();
+    };
+  }, [dispatch, currentPage, search, priority, completed, reloadKey]);
 
   useEffect(() => {
     if (error) {
@@ -70,7 +80,7 @@ export default function TodosPage() {
       .unwrap()
       .then((res: SingleTodoResponse) => {
         toast.success(res.message);
-        loadTodos();
+        reload();
       })
       .catch((error: string) => {
         toast.error(error);
@@ -84,7 +94,7 @@ export default function TodosPage() {
       .then((res: SingleTodoResponse) => {
         toast.success(res.message);
         dispatch(clearCurrentTodo());
-        loadTodos();
+        reload();
       })
       .catch((error: string) => {
         toast.error(error);
@@ -105,7 +115,7 @@ export default function TodosPage() {
       .unwrap()
       .then((res: { id: string; message: string }) => {
         toast.success(res.message);
-        loadTodos();
+        reload();
       })
       .catch((error: string) => {
         toast.error(error);
@@ -113,13 +123,10 @@ export default function TodosPage() {
   };
 
   const handleToggleComplete = (todo: Todo) => {
-    dispatch(
-      updateTodos(
-        todos.map((t) =>
-          t._id === todo._id ? { ...t, completed: !todo.completed } : t,
-        ),
-      ),
-    );
+    const show = (completed: boolean) =>
+      dispatch(setTodoCompleted({ id: todo._id, completed }));
+
+    show(!todo.completed);
     dispatch(
       updateTodo({
         id: todo._id,
@@ -129,16 +136,10 @@ export default function TodosPage() {
       .unwrap()
       .then((res: SingleTodoResponse) => {
         toast.success(res.message);
-        loadTodos();
+        reload();
       })
       .catch((error: string) => {
-        dispatch(
-          updateTodos(
-            todos.map((t) =>
-              t._id === todo._id ? { ...t, completed: todo.completed } : t,
-            ),
-          ),
-        );
+        show(todo.completed);
         toast.error(error);
       });
   };
